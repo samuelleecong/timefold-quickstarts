@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<solver xmlns="https://timefold.ai/xsd/solver" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="https://timefold.ai/xsd/solver https://timefold.ai/xsd/solver/solver.xsd">
+  <solutionClass>org.acme.foodbeveragescheduling.domain.FoodBeverageSchedule</solutionClass>
+  <entityClass>org.acme.foodbeveragescheduling.domain.RestaurantShift</entityClass>
+
+  <scoreDirectorFactory>
+    <constraintProviderClass>org.acme.foodbeveragescheduling.solver.FoodBeverageSchedulingConstraintProviderSimple</constraintProviderClass>
+  </scoreDirectorFactory>
+
+  <termination>
+    <secondsSpentLimit>30</secondsSpentLimit>
+  </termination>
+
+  <constructionHeuristic>
+    <constructionHeuristicType>FIRST_FIT</constructionHeuristicType>
+  </constructionHeuristic>
+
+  <localSearch>
+    <unionMoveSelector>
+      <!-- List variable moves - more stable than K-Opt for our use case -->
+      <listChangeMoveSelector>
+        <valueSelector>
+          <entityClass>org.acme.foodbeveragescheduling.domain.Employee</entityClass>
+        </valueSelector>
+      </listChangeMoveSelector>
+      
+      <listSwapMoveSelector>
+        <valueSelector>
+          <entityClass>org.acme.foodbeveragescheduling.domain.Employee</entityClass>
+        </valueSelector>
+      </listSwapMoveSelector>
+      
+      <subListChangeMoveSelector>
+        <valueSelector>
+          <entityClass>org.acme.foodbeveragescheduling.domain.Employee</entityClass>
+        </valueSelector>
+        <subListSelector>
+          <minimumSubListSize>1</minimumSubListSize>
+          <maximumSubListSize>3</maximumSubListSize>
+        </subListSelector>
+      </subListChangeMoveSelector>
+      
+      <subListSwapMoveSelector>
+        <valueSelector>
+          <entityClass>org.acme.foodbeveragescheduling.domain.Employee</entityClass>
+        </valueSelector>
+        <subListSelector>
+          <minimumSubListSize>1</minimumSubListSize>
+          <maximumSubListSize>2</maximumSubListSize>
+        </subListSelector>
+      </subListSwapMoveSelector>
+    </unionMoveSelector>
+    
+    <acceptor>
+      <entityTabuSize>7</entityTabuSize>
+    </acceptor>
+    
+    <forager>
+      <acceptedCountLimit>1000</acceptedCountLimit>
+    </forager>
+  </localSearch>
+</solver>

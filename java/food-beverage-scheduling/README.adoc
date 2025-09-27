@@ -1,0 +1,170 @@
+= Food & Beverage Employee Scheduling (Java, Quarkus, Maven)
+
+Optimize employee assignments to restaurant shifts based on multiple skills, certifications, availability, and capacity constraints. This ultra-complex scheduling solution demonstrates advanced Timefold Solver capabilities.
+
+image::food-beverage-scheduling-screenshot.png[]
+
+* <<run,Run the application>>
+* <<problem,Problem Description>>
+* <<solution,Solution Architecture>>
+* <<constraints,Constraint Details>>
+
+== Prerequisites
+
+. Install Java and Maven, for example with https://sdkman.io[Sdkman]:
++
+----
+$ sdk install java
+$ sdk install maven
+----
+
+[[run]]
+== Run the application
+
+. Git clone the timefold-quickstarts repo and navigate to this directory:
++
+[source, shell]
+----
+$ git clone https://github.com/TimefoldAI/timefold-quickstarts.git
+...
+$ cd timefold-quickstarts/java/food-beverage-scheduling
+----
+
+. Start the application with Maven:
++
+[source, shell]
+----
+$ mvn quarkus:dev
+----
+
+. Visit http://localhost:8080 in your browser.
+
+. Click on *Generate Demo Data* to create a realistic scenario.
+
+. Click on *Solve* to optimize the employee schedule.
+
+. Click on *Analyze* to see detailed constraint breakdown.
+
+[[problem]]
+== Problem Description
+
+This food & beverage scheduling problem involves assigning employees to restaurant shifts while satisfying multiple complex constraints:
+
+=== Core Entities
+
+* **Employees** with multiple certifications (up to 5 types: Food Handler, Bartender, Manager, Allergen Certified, Cash Handling)
+* **Restaurants** with different types and requirements (Fine Dining, Sports Bar, Fast Casual, etc.)
+* **Restaurant Shifts** requiring specific staff counts, certifications, and skill levels
+
+=== Key Features
+
+* **Multi-skill Requirements**: Each shift may require multiple certifications
+* **Capacity Constraints**: Exact staff count requirements per shift
+* **Skill Proficiency**: Minimum skill levels (1-5 rating) for critical roles
+* **Availability Management**: Employee unavailable time slots
+* **Workload Balancing**: Fair distribution of shifts and hours
+* **Preference Optimization**: Preferred restaurant assignments
+
+[[solution]]
+== Solution Architecture
+
+=== Domain Model
+
+* `Employee`: Problem fact with certifications, skill proficiency, and availability
+* `RestaurantShift`: Planning entity with `@PlanningListVariable` for multiple employee assignment
+* `Restaurant`: Problem fact defining location requirements and constraints
+* `FoodBeverageSchedule`: Planning solution containing all entities
+
+=== Planning Approach
+
+Uses **List Variable Planning** (`@PlanningListVariable`) to assign multiple employees to each shift, enabling complex capacity and skill matching.
+
+=== Score System
+
+Three-level scoring system using `HardMediumSoftLongScore`:
+
+* **Hard Constraints**: Must be satisfied (staff count, certifications, availability)
+* **Medium Constraints**: Very important (maximum hours per week)  
+* **Soft Constraints**: Optimization goals (skill proficiency, fairness, preferences)
+
+[[constraints]]
+== Constraint Details
+
+=== Hard Constraints
+
+. **Exact Staff Count**: Each shift must have exactly the required number of employees
+. **Required Certifications**: All required certifications must be covered by assigned employees
+. **Employee Availability**: Employees cannot work when unavailable
+. **No Double Booking**: Employees cannot work overlapping shifts
+. **Minimum Skill Levels**: Employees must meet minimum proficiency requirements
+. **Manager Required**: Manager must be present when required
+
+=== Medium Constraints  
+
+. **Employee Max Hours**: Employees cannot exceed their weekly hour limits
+
+=== Soft Constraints
+
+. **Maximize Skill Proficiency**: Prefer higher-skilled employees for demanding roles
+. **Balance Workload**: Distribute shifts fairly across all employees  
+. **Preferred Restaurant**: Assign employees to their preferred locations
+. **Weekend Balance**: Distribute weekend shifts fairly
+. **Evening Balance**: Distribute evening shifts fairly
+. **Rest Between Shifts**: Minimize consecutive shifts with insufficient rest
+. **Part-time Preference**: Prefer part-time employees for shorter shifts
+. **High-volume Experience**: Reward experienced employees at busy locations
+
+== Demo Data Scenarios
+
+=== Small (8 employees, 3 restaurants)
+Basic scenario for quick testing and learning
+
+=== Normal (15 employees, 5 restaurants)  
+Realistic scenario demonstrating all constraint types
+
+=== Large (25 employees, 8 restaurants)
+Complex scenario showing scalability and enterprise-level optimization
+
+== Technical Implementation
+
+=== Key Patterns Applied
+
+* **Skills Matching**: Multi-dimensional certification and proficiency validation
+* **Capacity Constraints**: Exact count requirements with penalty-based enforcement
+* **Load Balancing**: Fair distribution using `ConstraintCollectors.loadBalance()`
+* **Time-based Constraints**: Availability and shift overlap prevention
+* **Preference Optimization**: Soft rewards for employee and business preferences
+
+=== Performance Considerations
+
+* **Enterprise Edition**: Multi-threading support for improved performance
+* **List Variable Optimization**: Efficient moves for multi-employee assignments
+* **Constraint Streaming**: High-performance rule evaluation
+* **Feasibility Priority**: Configuration prioritizes finding feasible solutions first
+
+== REST API Endpoints
+
+* `POST /schedules/solve` - Start solving a schedule
+* `GET /schedules/{id}` - Get current solution
+* `DELETE /schedules/solve/{id}` - Stop solving
+* `GET /schedules/analyze/{id}` - Get constraint analysis
+* `GET /demo-data?size=NORMAL` - Generate demo data
+
+== Testing
+
+Run the comprehensive test suite:
+
+[source, shell]
+----
+$ mvn test
+----
+
+Tests include:
+* Constraint verification for all 15+ constraint types
+* Integration testing of solve-to-feasibility
+* REST API endpoint validation
+* Demo data generation verification
+
+== More Information
+
+Visit https://timefold.ai[timefold.ai] for advanced optimization techniques and enterprise solutions.

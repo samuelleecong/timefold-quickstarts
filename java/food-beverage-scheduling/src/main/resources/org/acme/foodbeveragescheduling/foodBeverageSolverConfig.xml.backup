@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<solver xmlns="https://timefold.ai/xsd/solver" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="https://timefold.ai/xsd/solver https://timefold.ai/xsd/solver/solver.xsd">
+
+  <!-- Domain configuration -->
+  <solutionClass>org.acme.foodbeveragescheduling.domain.FoodBeverageSchedule</solutionClass>
+  <entityClass>org.acme.foodbeveragescheduling.domain.RestaurantShift</entityClass>
+
+  <!-- Score configuration -->
+  <scoreDirectorFactory>
+    <constraintProviderClass>org.acme.foodbeveragescheduling.solver.FoodBeverageSchedulingConstraintProviderSimple</constraintProviderClass>
+    <initializingScoreTrend>ONLY_DOWN</initializingScoreTrend>
+  </scoreDirectorFactory>
+
+  <!-- Termination configuration -->
+  <termination>
+    <!-- Primary termination: Time limit -->
+    <secondsSpentLimit>60</secondsSpentLimit>
+    <!-- Backup termination: Best score feasible -->
+    <bestScoreLimit>0hard/0medium/*soft</bestScoreLimit>
+  </termination>
+
+  <!-- Phase configuration for food & beverage scheduling optimization -->
+  <constructionHeuristic>
+    <constructionHeuristicType>FIRST_FIT_DECREASING</constructionHeuristicType>
+    <!-- Sort shifts by difficulty: high requirements first -->
+    <entitySorterManner>DECREASING_DIFFICULTY</entitySorterManner>
+    <!-- Sort employees by strength: most qualified first -->
+    <valueSorterManner>DECREASING_STRENGTH</valueSorterManner>
+  </constructionHeuristic>
+
+  <localSearch>
+    <!-- Multi-phase local search for comprehensive optimization -->
+    
+    <!-- Phase 1: Focus on hard constraint violations (feasibility) -->
+    <localSearchType>TABU_SEARCH</localSearchType>
+    <unionMoveSelector>
+      <!-- List change moves for employee assignments -->
+      <listChangeMoveSelector>
+        <valueSelectorConfig>
+          <minimumCacheType>PHASE</minimumCacheType>
+        </valueSelectorConfig>
+      </listChangeMoveSelector>
+      
+      <!-- List swap moves for efficient reassignments -->
+      <listSwapMoveSelector>
+        <valueSelectorConfig>
+          <minimumCacheType>PHASE</minimumCacheType>
+        </valueSelectorConfig>
+      </listSwapMoveSelector>
+      
+      <!-- Sublist change moves for multi-employee optimization -->
+      <subListChangeMoveSelector>
+        <subListSelectorConfig>
+          <minimumSubListSize>1</minimumSubListSize>
+          <maximumSubListSize>2</maximumSubListSize>
+        </subListSelectorConfig>
+        <valueSelectorConfig>
+          <minimumCacheType>PHASE</minimumCacheType>
+        </valueSelectorConfig>
+      </subListChangeMoveSelector>
+    </unionMoveSelector>
+    
+    <acceptor>
+      <entityTabuSize>7</entityTabuSize>
+      <valueTabuSize>7</valueTabuSize>
+    </acceptor>
+    <forager>
+      <acceptedCountLimit>2000</acceptedCountLimit>
+    </forager>
+    
+    <!-- Termination for Phase 1: Focus on feasibility -->
+    <termination>
+      <secondsSpentLimit>60</secondsSpentLimit>
+      <bestScoreLimit>0hard/0medium/*soft</bestScoreLimit>
+    </termination>
+  </localSearch>
+
+  <!-- Phase 2: Optimize soft constraints once feasible -->
+  <localSearch>
+    <localSearchType>LATE_ACCEPTANCE</localSearchType>
+    <unionMoveSelector>
+      <!-- Fine-grained moves for soft constraint optimization -->
+      <listChangeMoveSelector>
+        <valueSelectorConfig>
+          <minimumCacheType>PHASE</minimumCacheType>
+        </valueSelectorConfig>
+      </listChangeMoveSelector>
+      
+      <!-- Small sublist moves for workload balancing -->
+      <subListChangeMoveSelector>
+        <subListSelectorConfig>
+          <minimumSubListSize>1</minimumSubListSize>
+          <maximumSubListSize>1</maximumSubListSize>
+        </subListSelectorConfig>
+        <valueSelectorConfig>
+          <minimumCacheType>PHASE</minimumCacheType>
+        </valueSelectorConfig>
+      </subListChangeMoveSelector>
+    </unionMoveSelector>
+    
+    <acceptor>
+      <lateAcceptanceSize>400</lateAcceptanceSize>
+    </acceptor>
+    <forager>
+      <acceptedCountLimit>1500</acceptedCountLimit>
+    </forager>
+  </localSearch>
+
+</solver>
